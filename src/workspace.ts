@@ -18,6 +18,7 @@ import {regression} from './quality/regression.js';
 
 import {concordance} from './library/concordance.js';
 import {releaseRegister,releaseHistory} from './edition/register.js';
+import {notice,recordCorrection,trace} from './edition/corrections.js';
 
 import {reconcile} from './review/reconcile.js';
 
@@ -53,6 +54,9 @@ export const table={
   concordance:{args:['台账','引证反查'],use:([desk,query])=>concordance(readDesk(desk),query)},
   register:{args:['台账','登记册','登记详情'],use:([desk,register,record])=>releaseRegister(readDesk(desk),register,record)},
   'release-history':{args:['登记册','版次条件'],use:([register,query])=>releaseHistory(register,query)},
+  correct:{args:['台账','登记册','更正台账','更正内容'],use:([desk,register,ledger,spec])=>recordCorrection(readDesk(desk),register,ledger,spec)},
+  notice:{args:['登记册','更正台账','回查条件'],use:([register,ledger,query])=>notice(register,ledger,query)},
+  trace:{args:['登记册','更正台账','回查条件'],use:([register,ledger,query])=>trace(register,ledger,query)},
   reconcile:{args:['原台账','另一份台账','合并登记'],use:([left,right,query])=>reconcile(readDesk(left),readDesk(right),query)},
   gate:{args:['台账','人工标注','核验指标'],use:([desk,labels,policy])=>gate(readDesk(desk),labels,policy)}
 } satisfies Record<string,Entry>;

@@ -88,3 +88,58 @@ export function decisions(row:ReturnType<typeof assignments>[number]):Review[]{
       disposition:'approve',fingerprint:row.evidence,note:'可作科普引用'}
   ];
 }
+
+export const errataTexts={
+  office:'青曦元年，阮岑出任校历使',
+  visit:'青曦二年，阮岑抵达榆渡',
+  rod:'青曦元年，阮岑使用青纹筹'
+};
+
+/** 更正验收专用作品：到访说明当年误引《南渡报》并获发布，矛盾札记只存文献库。 */
+export function errataWork():Work{
+  const work:Work={
+    id:'green-watch-errata',
+    entities:[
+      {id:'ruan',kind:'person',name:'阮岑',aliases:[]},
+      {id:'office',kind:'office',name:'校历使',aliases:[]},
+      {id:'ferry',kind:'place',name:'榆渡',aliases:[]},
+      {id:'rod',kind:'object',name:'青纹筹',aliases:[]}
+    ],
+    years:[{name:'青曦',first:820,last:830}],
+    sources:[
+      {id:'journal',edition:'copy-one',credit:'拟造《校历簿》甲叶',kind:'primary',
+        text:'青曦元年录：阮岑列校历使。\n次年记其抵榆渡。\n造历时出青纹筹。'},
+      {id:'gazette',edition:'print-one',credit:'拟造《南渡报》',kind:'primary',
+        text:'青曦二年春，阮岑抵榆渡，观者如堵。'},
+      {id:'memo',edition:'edition-one',credit:'拟造《过渡札》',kind:'primary',
+        text:'青曦二年，阮岑未抵榆渡，舟阻南岸。'}
+    ],
+    attestations:[],
+    scenes:[
+      {id:'annotation',title:'拟造史料说明',style:'explanation',anchorYear:820,cues:[
+        cue('office',errataTexts.office,100),
+        cue('visit',errataTexts.visit,2000),
+        cue('rod',errataTexts.rod,4000)
+      ]}
+    ]
+  };
+  const note=(id:string,kind:Attestation['kind'],object:string,year:number,document:string,
+      quote:string):Attestation=>{
+    const source=work.sources.find(d=>d.id===document)!;
+    const at=source.text.indexOf(quote);
+    assert.ok(at>=0);
+    return {id,kind,object,subject:'ruan',year,document,polarity:'supports',
+      span:span(source.text,at,at+quote.length)};
+  };
+  work.attestations=[
+    note('office-record','appointment','office',820,'journal','阮岑列校历使'),
+    note('ferry-gazette','presence','ferry',821,'gazette','阮岑抵榆渡'),
+    note('rod-record','use','rod',820,'journal','造历时出青纹筹')
+  ];
+  return work;
+}
+
+export function errataDesk(){
+  const desk=prepare(errataWork());
+  return reviewed(desk,assignments(desk).flatMap(row=>decisions(row)));
+}

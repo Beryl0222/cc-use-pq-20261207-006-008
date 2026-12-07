@@ -31,7 +31,7 @@ function readEntry(raw:unknown):CutEntry{
     desk:hash(d.desk),cut:hash(d.cut),sceneIds,cues};
 }
 
-function readRegister(raw:unknown){
+export function readRegister(raw:unknown){
   const d=fields(raw,['schema','entries','digest']);
   requireValue(d.schema===1,'register-schema','不支持的登记格式');
   const entries=distinct(vector(d.entries,0,250,readEntry),v=>v.id);
